@@ -1,12 +1,6 @@
 <p align="center">
-  <img src="public/banner.svg" alt="GitPocket Banner" width="100%"/>
+  <img src="public/banner.svg" alt="GitPocket — Git Reference App"/>
 </p>
-
-<p align="center">
-  <img src="public/gitpocket_icon.png" alt="GitPocket Icon" width="64"/>
-</p>
-
-<h2 align="center">GitPocket</h2>
 
 <p align="center">
   Git 명령어가 헷갈릴 때, 에러가 터졌을 때, 개념이 이해 안 될 때<br/>
