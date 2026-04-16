@@ -24,7 +24,8 @@ export type ErrorCategory =
   | "commit/add 문제"
   | "되돌리기/복구 문제"
   | "merge/rebase 충돌"
-  | "꼬인 상태";
+  | "꼬인 상태"
+  | "이상한 상황";
 
 export const errorCategories: ErrorCategory[] = [
   "push/pull 문제",
@@ -34,6 +35,7 @@ export const errorCategories: ErrorCategory[] = [
   "되돌리기/복구 문제",
   "merge/rebase 충돌",
   "꼬인 상태",
+  "이상한 상황",
 ];
 
 export const errors: GitError[] = [
@@ -693,6 +695,170 @@ export const errors: GitError[] = [
     relatedConcepts: ["commit", "remote-repository", "local-repository"],
     analogy: "노트에 숙제를 다 했는데 구글 클래스룸에 제출을 안 한 거야. commit = 노트에 적기, push = 제출하기.",
   },
+  // ── 이상한 상황 ──────────────────────────────────────────────────────────
+  {
+    id: "force-push-overwrote-team",
+    category: "이상한 상황",
+    title: "push 했는데 팀원 커밋이 사라짐",
+    message: "hint: Updates were rejected because the tip of your current branch is behind",
+    commonSituations: [
+      "rebase 후 force push 했을 때",
+      "--force 옵션을 무심코 사용했을 때",
+      "팀 공유 브랜치에 force push 했을 때",
+    ],
+    cause: "git push --force 는 원격 저장소의 히스토리를 내 로컬로 완전히 덮어써. 팀원이 쌓아둔 커밋이 지워질 수 있어.",
+    solutions: [
+      {
+        situation: "팀원 커밋을 복구해야 할 때",
+        steps: [
+          "git reflog                          # 덮어쓰기 전 해시 찾기",
+          "git checkout -b 복구브랜치 <해시>   # 사라진 커밋으로 브랜치 만들기",
+          "git push origin 복구브랜치          # 팀원에게 복구 내용 공유",
+        ],
+      },
+      {
+        situation: "앞으로 예방하려면",
+        steps: [
+          "git push --force-with-lease  # 원격에 변경이 있으면 거절됨 (안전)",
+          "# main/develop 브랜치엔 force push 절대 금지",
+        ],
+      },
+    ],
+    commands: ["git reflog", "git push --force-with-lease"],
+    relatedConcepts: ["concept-force-push", "git-reflog", "git-push"],
+    analogy: "공유 구글 문서에서 '이전 버전으로 복원'을 누르면 다른 사람 편집 내용이 사라지는 것과 같아.",
+    cautions: ["팀 브랜치에 force push하면 복구가 매우 어려움", "--force-with-lease 사용 습관화"],
+  },
+  {
+    id: "checkout-files-disappeared",
+    category: "이상한 상황",
+    title: "브랜치 바꿨는데 파일이 사라짐",
+    message: "",
+    commonSituations: [
+      "feature 브랜치에서 main으로 바꿨을 때",
+      "새 파일을 만들었는데 브랜치 이동 후 안 보임",
+    ],
+    cause: "브랜치마다 파일 상태가 달라. main에 없는 파일은 feature 브랜치에서만 존재해. 브랜치를 바꾸면 그 브랜치의 스냅샷으로 파일이 바뀌는 거야.",
+    solutions: [
+      {
+        situation: "사라진 파일을 다시 보고 싶을 때",
+        steps: [
+          "git branch -a                # 브랜치 목록 확인",
+          "git checkout feature브랜치  # 파일이 있던 브랜치로 돌아가기",
+          "git log --oneline            # 파일이 있었는지 확인",
+        ],
+      },
+      {
+        situation: "main에도 그 파일을 반영하고 싶을 때",
+        steps: [
+          "git checkout main",
+          "git merge feature브랜치   # feature 브랜치를 main에 합치기",
+        ],
+      },
+    ],
+    commands: ["git branch", "git checkout", "git merge"],
+    relatedConcepts: ["git-branch", "git-checkout", "git-merge"],
+    analogy: "서랍마다 다른 물건이 들어있어. A 서랍(main)엔 없는 물건이 B 서랍(feature)엔 있는 거야. 서랍을 바꾼 거지 물건이 사라진 게 아니야.",
+  },
+  {
+    id: "pull-auto-merged-weird",
+    category: "이상한 상황",
+    title: "pull 했는데 코드가 이상하게 섞임",
+    message: "Auto-merging src/App.tsx\nMerge made by the 'ort' strategy.",
+    commonSituations: [
+      "팀원이 같은 파일을 수정한 상태에서 pull 했을 때",
+      "pull 했는데 갑자기 merge commit이 생겼을 때",
+    ],
+    cause: "git pull = git fetch + git merge야. 원격에 새 커밋이 있으면 자동으로 merge를 시도해. 코드가 겹치면 자동 merge가 되고, 히스토리에 merge commit이 생겨.",
+    solutions: [
+      {
+        situation: "merge commit 없이 깔끔하게 pull 하고 싶을 때",
+        steps: [
+          "git pull --rebase            # merge 대신 rebase로 pull",
+          "# 또는 기본값 설정",
+          "git config --global pull.rebase true",
+        ],
+      },
+      {
+        situation: "자동 merge된 내용 확인하기",
+        steps: [
+          "git log --oneline --graph -5  # merge 히스토리 확인",
+          "git diff HEAD~1               # 무엇이 합쳐졌는지 확인",
+        ],
+      },
+    ],
+    commands: ["git pull", "git pull --rebase", "git fetch", "git merge"],
+    relatedConcepts: ["git-pull", "git-fetch", "git-merge", "git-rebase"],
+    analogy: "혼자 쓰던 공유 문서를 열었는데 팀원 수정 내용이 자동으로 합쳐진 것. git이 알아서 합쳐줬는데 결과가 어색할 수 있어.",
+  },
+  {
+    id: "pushed-wrong-branch",
+    category: "이상한 상황",
+    title: "push 했는데 GitHub에 반영이 안 됨",
+    message: "",
+    commonSituations: [
+      "다른 브랜치에 push 했을 때",
+      "main 말고 feature 브랜치에 올렸을 때",
+      "upstream 설정이 안 됐을 때",
+    ],
+    cause: "push는 현재 브랜치 기준으로 올라가. main을 보고 있는데 실제로는 feature 브랜치에 push 했거나, GitHub에서 다른 브랜치를 보고 있을 수 있어.",
+    solutions: [
+      {
+        situation: "현재 어느 브랜치에 push 됐는지 확인",
+        steps: [
+          "git branch -vv               # 로컬 브랜치 + 연결된 원격 브랜치 확인",
+          "git log --oneline origin/main  # 원격 main 상태 확인",
+          "git push origin main           # main에 명시적으로 push",
+        ],
+      },
+      {
+        situation: "잘못된 브랜치에 push했고 main으로 옮기고 싶을 때",
+        steps: [
+          "git checkout main",
+          "git merge feature브랜치",
+          "git push origin main",
+        ],
+      },
+    ],
+    commands: ["git branch -vv", "git push origin main", "git log"],
+    relatedConcepts: ["git-push", "git-branch", "concept-upstream", "concept-origin"],
+    analogy: "택배를 보냈는데 주소를 잘못 적은 것. 보내긴 했는데 엉뚱한 곳(브랜치)에 도착한 거야.",
+  },
+  {
+    id: "stash-forgotten",
+    category: "이상한 상황",
+    title: "stash 해놓고 잊어버림",
+    message: "",
+    commonSituations: [
+      "급하게 stash 후 다른 작업을 한 경우",
+      "stash가 여러 개 쌓인 경우",
+      "stash pop을 안 한 채 브랜치를 바꾼 경우",
+    ],
+    cause: "git stash는 임시 보관소인데, 꺼내는 것(pop/apply)을 잊으면 작업 내용이 stash 스택에 그대로 남아있어.",
+    solutions: [
+      {
+        situation: "stash 목록 확인 및 꺼내기",
+        steps: [
+          "git stash list                        # 쌓인 stash 목록 보기",
+          "git stash show stash@{0}              # 가장 최근 stash 내용 확인",
+          "git stash pop                         # 꺼내고 목록에서 삭제",
+          "git stash apply stash@{1}             # 특정 번호 꺼내기 (목록 유지)",
+        ],
+      },
+      {
+        situation: "stash 정리하기",
+        steps: [
+          "git stash drop stash@{0}   # 특정 stash 삭제",
+          "git stash clear            # 전체 삭제 (주의!)",
+        ],
+      },
+    ],
+    commands: ["git stash list", "git stash pop", "git stash apply", "git stash drop"],
+    relatedConcepts: ["git-stash", "git-branch"],
+    analogy: "서랍에 급하게 넣어둔 메모. 나중에 서랍을 열어봐야 있는지 알 수 있어. git stash list가 서랍 열어보기야.",
+    cautions: ["git stash clear는 모든 stash를 삭제하니 주의"],
+  },
+
   {
     id: "status-confusing",
     category: "꼬인 상태",

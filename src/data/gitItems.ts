@@ -32,7 +32,8 @@ export type GitCategory =
   | "브랜치 다루기"
   | "되돌리기/복구하기"
   | "상태 확인/기록 보기"
-  | "개념 사전";
+  | "개념 사전"
+  | "고급 개념";
 
 export const gitCategories: GitCategory[] = [
   "시작하기",
@@ -42,6 +43,7 @@ export const gitCategories: GitCategory[] = [
   "되돌리기/복구하기",
   "상태 확인/기록 보기",
   "개념 사전",
+  "고급 개념",
 ];
 
 export const gitItems: GitItem[] = [
@@ -570,6 +572,91 @@ Untracked files:
     },
     relatedConcepts: ["HEAD", "commit", "reset"],
     nextRecommended: ["git-reset", "git-log"],
+  },
+
+  // ── 고급 개념 ──────────────────────────────────────────────────────────────
+  {
+    id: "git-cherry-pick",
+    category: "고급 개념",
+    title: "git cherry-pick",
+    summary: "특정 커밋 하나만 골라서 현재 브랜치에 가져오기",
+    easyExplanation: "다른 브랜치의 커밋 전체가 필요한 게 아니라, 딱 하나만 내 브랜치로 복사하고 싶을 때 써.",
+    analogy: "뷔페에서 전체 메뉴를 다 가져오는 게 아니라 마음에 드는 요리 하나만 접시에 담는 것.",
+    whenToUse: "다른 브랜치의 특정 버그 수정 커밋만 가져올 때. hotfix를 여러 브랜치에 적용할 때.",
+    whenNotToUse: "브랜치 전체를 합치고 싶을 때는 merge나 rebase를 써. cherry-pick을 남용하면 히스토리가 복잡해져.",
+    dangerLevel: "caution",
+    cautions: [
+      "같은 변경사항이 두 브랜치에 중복으로 존재하게 됨",
+      "나중에 merge할 때 충돌이 발생할 수 있음",
+    ],
+    exampleCommands: [
+      "git cherry-pick <커밋해시>          # 특정 커밋 가져오기",
+      "git cherry-pick a1b2c3d             # 해시로 지정",
+      "git cherry-pick a1b2c3d..e4f5g6h   # 범위 지정",
+      "git cherry-pick --no-commit <해시>  # 커밋 없이 파일만 가져오기",
+    ],
+    terminalExample: {
+      command: "git cherry-pick a1b2c3d",
+      output: "[main 9z8y7x6] 로그인 버그 수정\n Date: Thu Apr 17 12:00:00 2025\n 1 file changed, 3 insertions(+), 1 deletion(-)",
+      interpretation: "커밋 a1b2c3d의 변경 내용이 현재 브랜치에 새 커밋으로 추가됐어.",
+      nextAction: "git log --oneline 으로 커밋 확인",
+    },
+    relatedConcepts: ["git-merge", "git-rebase", "git-commit"],
+    confusingWith: ["git-merge", "git-rebase"],
+    nextRecommended: ["git-rebase", "git-merge"],
+  },
+  {
+    id: "concept-detached-head",
+    category: "고급 개념",
+    title: "Detached HEAD",
+    summary: "브랜치가 아닌 특정 커밋에 직접 올라가 있는 상태",
+    easyExplanation: "보통은 HEAD가 브랜치를 통해 커밋을 가리켜. Detached HEAD는 브랜치 없이 커밋에 직접 붙어있는 상태야. 여기서 커밋하면 브랜치에 저장이 안 돼.",
+    analogy: "지도에서 정해진 도로(브랜치)를 벗어나 빈 들판에 핀을 꽂은 것. 혼자 있는 위치라 나중에 찾기 어려워.",
+    whenToUse: "과거 커밋 상태를 잠깐 둘러볼 때. 이 상태로 작업하고 싶으면 새 브랜치를 만들어야 해.",
+    whenNotToUse: "계속 작업할 거라면 반드시 브랜치를 만들고 작업해.",
+    dangerLevel: "caution",
+    cautions: [
+      "이 상태에서 커밋하면 브랜치 이동 시 커밋이 사라질 수 있음",
+      "작업하고 싶으면 git checkout -b <새브랜치> 로 브랜치 먼저 만들기",
+    ],
+    exampleCommands: [
+      "git checkout <커밋해시>    # detached HEAD 진입",
+      "git checkout -b 새브랜치  # 브랜치 만들어서 탈출",
+      "git switch main           # 원래 브랜치로 돌아가기",
+    ],
+    terminalExample: {
+      command: "git checkout a1b2c3d",
+      output: "Note: switching to 'a1b2c3d'.\n\nYou are in 'detached HEAD' state. You can look around, make experimental\nchanges and commit them, and you can discard any commits you make in this\nstate without impacting any branches by switching back to a branch.",
+      interpretation: "경고 메시지야. 브랜치 없이 커밋에 직접 올라탄 상태. 둘러보는 건 괜찮지만 커밋은 조심해.",
+      nextAction: "git checkout -b 새브랜치명 으로 브랜치 만들거나, git switch main 으로 복귀",
+    },
+    relatedConcepts: ["concept-head", "git-checkout", "git-branch"],
+    confusingWith: ["concept-head"],
+    nextRecommended: ["git-branch", "git-checkout", "git-reflog"],
+  },
+  {
+    id: "concept-force-push",
+    category: "고급 개념",
+    title: "force push (git push --force)",
+    summary: "원격 저장소 히스토리를 강제로 덮어쓰기",
+    easyExplanation: "일반 push는 원격에 없는 커밋만 추가해. force push는 원격 히스토리 자체를 내 로컬로 덮어써. 팀원 작업이 사라질 수 있어.",
+    analogy: "공유 문서에서 '내 버전으로 전체 덮어쓰기'를 누르는 것. 다른 사람 편집 내용이 다 날아가.",
+    whenToUse: "혼자 쓰는 브랜치에서 커밋 히스토리를 정리한 뒤. rebase 후 동기화할 때.",
+    whenNotToUse: "팀원과 공유하는 브랜치(main, develop)에는 절대 금지. 팀원 커밋이 사라짐.",
+    dangerLevel: "danger",
+    cautions: [
+      "팀원이 이미 pull 받은 히스토리가 꼬여버림",
+      "--force-with-lease 를 써서 실수 가능성을 줄일 수 있음",
+      "main/develop 브랜치에는 절대 사용 금지",
+    ],
+    exampleCommands: [
+      "git push --force                  # 위험! 강제 덮어쓰기",
+      "git push --force-with-lease       # 상대적으로 안전한 버전",
+      "git push origin main --force      # main에 force push (팀 프로젝트 절대 금지)",
+    ],
+    relatedConcepts: ["git-push", "git-rebase", "git-reset"],
+    confusingWith: ["git-push", "git-revert"],
+    nextRecommended: ["git-revert", "git-reflog"],
   },
 
   // ── 개념 사전 ──────────────────────────────────────────────────────────────
