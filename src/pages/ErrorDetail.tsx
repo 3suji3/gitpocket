@@ -1,6 +1,7 @@
 import { errors } from "../data/errors";
 import { gitItems } from "../data/gitItems";
 import { CodeBlock } from "../components/CodeBlock";
+import { TextWithTooltip } from "../components/TextWithTooltip";
 
 interface ErrorDetailProps {
   id: string;
@@ -58,13 +59,13 @@ export function ErrorDetail({ id, onBack, onNavigateGit }: ErrorDetailProps) {
       {/* 원인 */}
       <div className="detail-section">
         <h2 className="section-title">📌 원인</h2>
-        <p className="detail-desc">{error.cause}</p>
+        <p className="detail-desc"><TextWithTooltip text={error.cause} /></p>
       </div>
 
       {/* 비유 */}
       <div className="analogy-callout">
         <span className="analogy-icon">💡</span>
-        <p>{error.analogy}</p>
+        <p><TextWithTooltip text={error.analogy} /></p>
       </div>
 
       {/* 해결 방법 */}

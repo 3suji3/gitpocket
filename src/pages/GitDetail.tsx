@@ -1,5 +1,6 @@
 import { gitItems, DangerLevel } from "../data/gitItems";
 import { CodeBlock } from "../components/CodeBlock";
+import { TextWithTooltip } from "../components/TextWithTooltip";
 
 interface GitDetailProps {
   id: string;
@@ -66,20 +67,20 @@ export function GitDetail({ id, onBack, onNavigate }: GitDetailProps) {
       <div className="explain-grid">
         <div className="explain-box">
           <span className="explain-label">📖 쉬운 설명</span>
-          <p>{item.easyExplanation}</p>
+          <p><TextWithTooltip text={item.easyExplanation} excludeId={item.id} /></p>
         </div>
         <div className="explain-box analogy-box">
           <span className="explain-label">💡 비유로 이해하기</span>
-          <p>{item.analogy}</p>
+          <p><TextWithTooltip text={item.analogy} excludeId={item.id} /></p>
         </div>
         <div className="explain-box">
           <span className="explain-label">⏰ 언제 써?</span>
-          <p>{item.whenToUse}</p>
+          <p><TextWithTooltip text={item.whenToUse} excludeId={item.id} /></p>
         </div>
         {item.whenNotToUse && (
           <div className="explain-box when-not-box">
             <span className="explain-label">🚫 쓰면 안 될 때</span>
-            <p>{item.whenNotToUse}</p>
+            <p><TextWithTooltip text={item.whenNotToUse} excludeId={item.id} /></p>
           </div>
         )}
       </div>
