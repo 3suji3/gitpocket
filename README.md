@@ -1,8 +1,4 @@
 <p align="center">
-  <img src="public/banner.svg" alt="GitPocket Banner" width="100%"/>
-</p>
-
-<p align="center">
   <img src="public/gitpocket_icon.png" alt="GitPocket Icon" width="72"/>
 </p>
 
