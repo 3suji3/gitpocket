@@ -67,10 +67,7 @@ button { cursor: pointer; }
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  /* 큰 모니터에서 콘텐츠가 양쪽으로 너무 퍼지지 않게 */
-  max-width: min(1100px, 90vw);
   width: 100%;
-  margin: 0 auto;
   padding: 0 clamp(16px, 3vw, 48px);
 }
 
@@ -495,14 +492,12 @@ button { cursor: pointer; }
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
-  width: 100%;
-  max-width: 680px;
+  width: min(960px, 94vw);
+  max-height: calc(100vh - 40px);
   box-shadow: 0 24px 64px rgba(0,0,0,.65);
   display: flex;
   flex-direction: column;
-  /* 뷰포트 높이를 넘지 않게 */
-  max-height: calc(100vh - 40px);
-  overflow: hidden; /* 패널 자체는 hidden, 내부 scroll-body가 담당 */
+  overflow: hidden;
 }
 
 /* 헤더: 항상 상단 고정 */
@@ -584,39 +579,53 @@ button { cursor: pointer; }
 /* 결과 영역 */
 .diag-result {
   border-top: 1px solid var(--border);
-  padding-top: 18px;
+  padding-top: 20px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 0;
 }
-.diag-result-header  { display: flex; align-items: center; gap: 10px; }
+.diag-result-header  { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
 .diag-result-emoji   { font-size: 1.3rem; }
 .diag-result-title   { font-size: .92rem; font-weight: 600; color: var(--text); }
-.diag-section-label  {
-  display: block;
+
+/* 섹션 단위: 제목 + 구분선 + 카드 */
+.diag-section {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+  padding-bottom: 20px;
+  width: 100%;
+}
+.diag-section-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font-family: var(--mono);
-  font-size: .65rem;
+  font-size: .72rem;
   font-weight: 700;
   color: var(--text-dim);
-  text-transform: uppercase;
-  letter-spacing: .7px;
-  margin-bottom: 8px;
+  letter-spacing: .5px;
+  margin-bottom: 12px;
 }
 
 /* 결과 카드 그리드: 2열, 카드 높이 통일 */
 .diag-cards {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  align-items: stretch; /* 높이 통일 핵심 */
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  align-items: stretch;
+  width: 100%;
+  overflow-x: hidden;
 }
 /* 카드 1개면 1열 */
 .diag-cards:has(> :only-child) { grid-template-columns: 1fr; }
 @media (max-width: 480px) {
   .diag-cards { grid-template-columns: 1fr; }
 }
-/* 진단 내 카드는 stretch로 높이 맞춤 */
-.diag-cards .card { height: 100%; }
+/* 진단 내 카드: 기본 min-height 제거하고 그리드 stretch로 통일 */
+.diag-cards .card {
+  height: 100%;
+  min-height: unset;
+}
 
 /* 추천 템플릿 */
 .diag-template {
@@ -624,6 +633,7 @@ button { cursor: pointer; }
   border: 1px solid var(--border);
   border-radius: var(--r);
   padding: 12px 14px;
+  margin-bottom: 20px;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -699,7 +709,7 @@ button { cursor: pointer; }
 /* ════════════════════════════════════════════
    DETAIL PAGE
 ════════════════════════════════════════════ */
-.detail-page { max-width: 700px; padding-bottom: 60px; }
+.detail-page { width: 100%; padding-bottom: 60px; }
 
 /* Breadcrumb */
 .breadcrumb {
@@ -1399,7 +1409,6 @@ button { cursor: pointer; }
   .app { padding: 0 10px; }
   .detail-title { font-size: 1.1rem; }
   .next-cards { grid-template-columns: 1fr; }
-  .diag-panel { padding: 16px; }
 }
 
 /* ════════════════════════════════════════════
