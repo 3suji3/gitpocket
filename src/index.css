@@ -614,12 +614,12 @@ button { cursor: pointer; }
   margin-bottom: 12px;
 }
 
-/* 결과 카드 그리드: 2열, 카드 높이 통일 */
+/* 결과 카드 그리드: 2열, 모든 행 고정 높이로 균등 */
 .diag-cards {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
+  grid-auto-rows: 200px;
   gap: 16px;
-  align-items: stretch;
   width: 100%;
   overflow-x: hidden;
 }
@@ -628,10 +628,18 @@ button { cursor: pointer; }
 @media (max-width: 480px) {
   .diag-cards { grid-template-columns: 1fr; }
 }
-/* 진단 내 카드: 기본 min-height 제거하고 그리드 stretch로 통일 */
+/* 진단 내 카드: 셀을 꽉 채우고, 내용 overflow 클립 */
 .diag-cards .card {
   height: 100%;
-  min-height: unset;
+  min-width: 0;
+  overflow: hidden;
+}
+/* 진단 카드 내 텍스트 1줄로 제한 — 공간 절약 */
+.diag-cards .card-analogy {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 /* 추천 템플릿 */
